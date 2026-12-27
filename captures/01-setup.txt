@@ -1,0 +1,24 @@
+╲●╱  portfly · Live TCP check
+
+> Target: |
+  Mode: Standard
+  Preset: 22, 80, 443, 3389, 8080, 8443
+One authorized host. Custom: comma-separated ports only.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab field   Enter next   Ctrl+C quit

@@ -1,0 +1,24 @@
+╲●╱  portfly · Live TCP check
+
+IP: 127.0.0.1
+Custom ports (2): 46329, 48791
+Only check hosts you are authorized to test.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+c connect
+Esc back   ? help   q quit

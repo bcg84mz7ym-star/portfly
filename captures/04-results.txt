@@ -1,0 +1,24 @@
+╲●╱  portfly · Live TCP check
+
+IP: 127.0.0.1
+Complete: 2/2 completed, 0 unchecked
+Timeout or refusal is not proof of blocking. No payload sent.
+PORT      OUTCOME
+TCP 46329 Connected
+TCP 48791 Connected
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+j/k scroll   n new   Esc edit
+? help   q quit
