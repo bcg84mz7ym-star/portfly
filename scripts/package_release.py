@@ -49,6 +49,26 @@ def verify_notices(stage, metadata):
                 raise ValueError(f"missing notice for {module} {version}")
 
 
+def stage_docs(stage, tag, commit, platform, metadata):
+    shell, launch = {"linux": ("sh", "./portfly"), "windows": ("powershell", r".\portfly.exe")}[platform]
+    readme = (
+        "# Portfly\n\n"
+        "Extract this archive into a folder, then open a terminal in that folder.\n"
+        f"Run Portfly from the extracted folder:\n\n```{shell}\n{launch}\n```\n\n"
+        "Enter one target you are authorized to check. Choose Standard, Custom, or Both. "
+        "Review the full IP and port list before pressing `c` to connect. "
+        "Press Esc to cancel or Ctrl+C to quit.\n\n"
+        "See `LICENSE` and `third-party/` for license notices, and `BUILDINFO.txt` for build details.\n"
+    )
+    (stage / "README.md").write_text(readme, encoding="utf-8")
+    header, *provenance = metadata.splitlines()
+    _, separator, version = header.rpartition(": ")
+    if not separator or version != GO_VERSION:
+        raise ValueError("unexpected Go toolchain in binary metadata")
+    info = [f"Tag: {tag}", f"Commit: {commit}", f"Go toolchain: {version}", *provenance]
+    (stage / "BUILDINFO.txt").write_text("\n".join(info) + "\n", encoding="utf-8")
+
+
 def archive(stage, output, platform):
     files = sorted(path for path in stage.rglob("*") if path.is_file())
     if platform == "linux":
@@ -100,10 +120,8 @@ def build(repo, dist, tag, sha, platform):
         metadata = command("go", "version", "-m", str(binary), env=env)
         shutil.copyfile(source / "LICENSE", stage / "LICENSE")
         shutil.copytree(source / "third-party", stage / "third-party")
-        shutil.copyfile(source / "README.md", stage / "README.md")
         verify_notices(stage, metadata)
-        provenance = metadata.splitlines()[1:]
-        (stage / "BUILDINFO.txt").write_text(f"Tag: {tag}\nCommit: {commit}\n" + "\n".join(provenance) + "\n", encoding="utf-8")
+        stage_docs(stage, tag, commit, platform, metadata)
         if platform == "linux":
             binary.chmod(0o755)
         archive(stage, dist / archive_name(tag, platform), platform)

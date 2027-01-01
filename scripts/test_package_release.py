@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 import tarfile
+import re
 
 from package_release import archive, checksums, verify_notices
 
@@ -28,6 +29,45 @@ class PackagingTests(unittest.TestCase):
             with ZipFile(root / "windows.zip") as z:
                 self.assertEqual(z.namelist(), ["LICENSE", "portfly.exe", "third-party/LICENSE"])
                 self.assertIsNone(z.testzip())
+
+    def test_archive_launch_instructions_and_toolchain(self):
+        from package_release import stage_docs
+
+        cases = (
+            ("linux", "portfly", "./portfly", "sh", "/tmp/private-stage/portfly"),
+            ("windows", "portfly.exe", r".\portfly.exe", "powershell", r"C:\build temp\private-stage\portfly.exe"),
+        )
+        for platform, binary, launch, shell, build_path in cases:
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                stage = root / "stage"
+                stage.mkdir()
+                (stage / binary).touch()
+                metadata = f"{build_path}: go1.24.4\n\tpath\tportfly\n\tbuild\tGOARCH=amd64"
+                stage_docs(stage, "v1.2.3", "a" * 40, platform, metadata)
+                destination = root / ("release.tar.gz" if platform == "linux" else "release.zip")
+                archive(stage, destination, platform)
+                if platform == "linux":
+                    with tarfile.open(destination) as tar:
+                        members = tar.getnames()
+                        readme = tar.extractfile("README.md")
+                        buildinfo = tar.extractfile("BUILDINFO.txt")
+                        assert readme is not None and buildinfo is not None
+                        with readme, buildinfo:
+                            docs = readme.read().decode()
+                            info = buildinfo.read().decode()
+                else:
+                    with ZipFile(destination) as z:
+                        members = z.namelist()
+                        docs = z.read("README.md").decode()
+                        info = z.read("BUILDINFO.txt").decode()
+                self.assertEqual(re.findall(rf"```{shell}\n(.+)\n```", docs), [launch])
+                self.assertIn(launch[2:], members)
+                for stale in ("bin/", "bin\\", "captures/", "TEST-RESULTS.md"):
+                    self.assertNotIn(stale, docs)
+                self.assertIn("Go toolchain: go1.24.4\n", info)
+                self.assertIn("\tbuild\tGOARCH=amd64", info)
+                self.assertNotIn("private-stage", info)
 
     def test_windows_only_module_without_notice_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
