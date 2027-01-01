@@ -19,11 +19,11 @@ class PackagingTests(unittest.TestCase):
             (stage / "third-party" / "LICENSE").write_text("dependency notice", encoding="utf-8")
             linux = stage / "portfly"
             linux.write_bytes(b"elf fixture")
-            linux.chmod(0o755)
+            linux.chmod(0o644)  # Hosts without Unix execute bits must still produce a runnable tar member.
             archive(stage, root / "linux.tar.gz", "linux")
             with tarfile.open(root / "linux.tar.gz") as tar:
                 self.assertEqual(tar.getnames(), ["LICENSE", "portfly", "third-party/LICENSE"])
-                self.assertTrue(tar.getmember("portfly").mode & 0o111)
+                self.assertEqual(tar.getmember("portfly").mode, 0o755)
             linux.rename(stage / "portfly.exe")
             archive(stage, root / "windows.zip", "windows")
             with ZipFile(root / "windows.zip") as z:
