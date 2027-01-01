@@ -60,21 +60,26 @@ def stage_docs(stage, tag, commit, platform, metadata):
         "Press Esc to cancel or Ctrl+C to quit.\n\n"
         "See `LICENSE` and `third-party/` for license notices, and `BUILDINFO.txt` for build details.\n"
     )
-    (stage / "README.md").write_text(readme, encoding="utf-8")
+    (stage / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     header, *provenance = metadata.splitlines()
     _, separator, version = header.rpartition(": ")
     if not separator or version != GO_VERSION:
         raise ValueError("unexpected Go toolchain in binary metadata")
     info = [f"Tag: {tag}", f"Commit: {commit}", f"Go toolchain: {version}", *provenance]
-    (stage / "BUILDINFO.txt").write_text("\n".join(info) + "\n", encoding="utf-8")
+    (stage / "BUILDINFO.txt").write_text("\n".join(info) + "\n", encoding="utf-8", newline="\n")
 
 
 def archive(stage, output, platform):
     files = sorted(path for path in stage.rglob("*") if path.is_file())
     if platform == "linux":
+        def linux_mode(member):
+            if member.name == "portfly":
+                member.mode = 0o755
+            return member
+
         with tarfile.open(output, "x:gz") as tar:
             for path in files:
-                tar.add(path, arcname=path.relative_to(stage).as_posix())
+                tar.add(path, arcname=path.relative_to(stage).as_posix(), filter=linux_mode)
     elif platform == "windows":
         with ZipFile(output, "x", compression=ZIP_DEFLATED) as z:
             for path in files:
