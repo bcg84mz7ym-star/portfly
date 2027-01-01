@@ -15,15 +15,6 @@ func eligible(ip netip.Addr) bool {
 	return !ip.IsUnspecified() && !ip.IsMulticast() && ip.String() != "255.255.255.255" && (!ip.Is6() || !ip.IsLinkLocalUnicast() || ip.Zone() != "")
 }
 
-func parseInput(host, port string) (string, uint16, error) {
-	p, err := parsePort(port)
-	if err != nil {
-		return "", 0, err
-	}
-	host, err = parseHost(host)
-	return host, p, err
-}
-
 func parsePort(port string) (uint16, error) {
 	port = strings.TrimSpace(port)
 	p, err := strconv.ParseUint(port, 10, 16)
