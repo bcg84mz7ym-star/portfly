@@ -56,12 +56,16 @@ func (m model) endpointLine() string {
 	}
 	return "IP: " + ip
 }
-func (m model) selectionLines() []string {
-	items := make([]string, len(m.ports))
-	for i, p := range m.ports {
+func portList(ports []uint16) string {
+	items := make([]string, len(ports))
+	for i, p := range ports {
 		items[i] = strconv.Itoa(int(p))
 	}
-	return wrapLines(fmt.Sprintf("%s ports (%d): %s", modeNames[m.mode], len(items), strings.Join(items, ", ")), m.w)
+	return strings.Join(items, ", ")
+}
+
+func (m model) selectionLines() []string {
+	return wrapLines(fmt.Sprintf("%s ports (%d): %s", modeNames[m.mode], len(m.ports), portList(m.ports)), m.w)
 }
 func (m model) confirmationFits() bool {
 	if !m.layoutFits() || !m.endpoint.IsValid() || len(m.ports) == 0 {
@@ -123,7 +127,7 @@ func (m model) View() string {
 			if m.mode != standard {
 				add(m.field(1, "Custom ports"))
 			} else {
-				add("  Preset: 22, 80, 443, 3389, 8080, 8443")
+				add("  Preset: " + portList(standardPorts[:]))
 			}
 			if m.err != "" {
 				add(m.err)
