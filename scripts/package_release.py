@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 TAG_PATTERN = r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?"
-GO_VERSION = "go1.24.4"
+GO_VERSION = "go1.26.12"
 
 
 def command(*args, cwd=None, env=None):
