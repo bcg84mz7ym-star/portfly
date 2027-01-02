@@ -18,7 +18,7 @@ Extract the ZIP and open its `portfly` folder in an interactive terminal. Linux 
 
 ## Build and test
 
-With Go 1.24.4, pinned dependencies, and Bash:
+With Go 1.26.12, pinned dependencies, and Bash:
 
 ```sh
 go mod verify

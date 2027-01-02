@@ -43,7 +43,7 @@ class PackagingTests(unittest.TestCase):
                 stage = root / "stage"
                 stage.mkdir()
                 (stage / binary).touch()
-                metadata = f"{build_path}: go1.24.4\n\tpath\tportfly\n\tbuild\tGOARCH=amd64"
+                metadata = f"{build_path}: go1.26.12\n\tpath\tportfly\n\tbuild\tGOARCH=amd64"
                 stage_docs(stage, "v1.2.3", "a" * 40, platform, metadata)
                 destination = root / ("release.tar.gz" if platform == "linux" else "release.zip")
                 archive(stage, destination, platform)
@@ -65,7 +65,7 @@ class PackagingTests(unittest.TestCase):
                 self.assertIn(launch[2:], members)
                 for stale in ("bin/", "bin\\", "captures/", "TEST-RESULTS.md"):
                     self.assertNotIn(stale, docs)
-                self.assertIn("Go toolchain: go1.24.4\n", info)
+                self.assertIn("Go toolchain: go1.26.12\n", info)
                 self.assertIn("\tbuild\tGOARCH=amd64", info)
                 self.assertNotIn("private-stage", info)
 
